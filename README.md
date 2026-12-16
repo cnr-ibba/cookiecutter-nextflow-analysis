@@ -15,7 +15,13 @@ A cookiecutter template for creating reproducible data analysis with nextflow.
 ```bash
 pipx install cruft
 cruft create https://github.com/cnr-ibba/cookiecutter-nextflow-analysis.git
+cd <project_slug>
+git init
+git add -A
+git commit -m "initial revision"
 ```
+
+`cruft create` does not run `git init`, but `cruft update` needs a git repository with a clean working tree. Keep committing your changes: the commits let you see and revert what an update did (`git diff`, `git restore .`).
 
 `cruft` is the recommended way: it records the template version in `.cruft.json`, so the project can later be [updated](#updating-existing-projects) when the template changes. Plain `cookiecutter <url>` also works, but the project cannot be updated without `cruft link`.
 
@@ -45,7 +51,7 @@ From a clone of this repo, `cookiecutter .` prompts for the values in `cookiecut
 
 Use `cruft` to pull template changes into a generated project. It stores the template commit and your answers in `.cruft.json` and applies the diff between the old and new template versions as a patch, keeping your local edits.
 
-New projects: generate with `cruft create` (see Quick Start) and they are ready to update.
+New projects: generate with `cruft create` and initialize the git repository as in the [Quick Start](#quick-start).
 
 Projects generated with plain `cookiecutter`: inside the project, run `cruft link <path-or-url> --checkout <commit>` (the template commit it was generated from, or the closest one by date), then `git add .cruft.json && git commit`. `link` prompts for the cookiecutter answers: give the same ones used originally. Do not use `-y` alone: it silently takes the defaults of `cookiecutter.json` (e.g. `project_type=unknown`), and `cruft update` would then propose the wrong files. To skip the prompts, pass the answers, e.g. `-y --extra-context '{"project_type": "wf-basecalling"}'`, and check `.cruft.json` afterwards.
 
@@ -57,7 +63,20 @@ cruft diff     # preview the changes
 cruft update   # apply them
 ```
 
+If `cruft update` crashes with an `AssertionError` at the `Apply diff and update?` prompt (incompatible `typer` version), check the changes with `cruft diff` and run `cruft update -y`.
+
 Changes are left uncommitted (`.cruft.json` is modified but not staged). Where a file was edited both locally and in the template, `cruft update` usually writes git conflict markers (`<<<<<<<`) in it (`UU` in `git status`); if the 3-way merge is not possible, it falls back to `*.rej` files instead. Find both (`git status`, `find . -name '*.rej'`), resolve, delete the `.rej` files, then `git add -A` and commit.
+
+### Use a template branch
+
+To try a template change before it is merged, point `cruft` to the branch with `--checkout` (a local path works too):
+
+```bash
+cruft create <path-or-url> --checkout <branch>
+cruft update --checkout <branch>    # in an existing project
+```
+
+`cruft` reads the *committed* state of the branch (it clones the repo): commit the template changes first, a push is needed only when using the URL. The branch is stored in `.cruft.json` (`checkout`). To test uncommitted changes use `cookiecutter .` from the template root instead.
 
 ## Claude Code skills
 
