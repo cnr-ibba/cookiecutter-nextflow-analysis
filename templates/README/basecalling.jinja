@@ -73,6 +73,7 @@ Then ensure that the `conf/custom-{{ cookiecutter.__pipeline }}.config` file has
 {%- if cookiecutter.with_docker %}
 env {
     DRD_MODELS_PATH = '<your_dorado_models_path>'
+    CUDA_VISIBLE_DEVICES = '0'
 }
 
 docker {
@@ -81,6 +82,7 @@ docker {
 {%- else %}
 env {
     DRD_MODELS_PATH = '<your_dorado_models_path>'
+    CUDA_VISIBLE_DEVICES = '0'
 }
 
 singularity {
@@ -184,6 +186,13 @@ using:
 NXF_VER='25.10.4' nextflow run bunop/wf-basecalling -r v1.5.9-mc -profile {% if cookiecutter.with_docker %}standard{% else %}singularity{% endif %} -resume \
     -c conf/custom-{{ cookiecutter.__pipeline }}.config -params-file conf/params-{{ cookiecutter.__pipeline }}.json
 ```
+
+> [!NOTE]
+> The GPU flag (`--nv` for Singularity, `--gpus all` for Docker) is already set
+> by the pipeline on GPU processes: do not repeat it in the custom config.
+> `CUDA_VISIBLE_DEVICES` in `env` selects the GPU (default `0`): set the one of
+> your machine, and remove it on a SLURM cluster (`--gres` assigns the GPU).
+> Use `-profile debug` to also set `CUDA_LAUNCH_BLOCKING=1` (slow, debug only).
 
 > [!NOTE]
 > It is not possible to call `--duplex=true` and `--barcode_kit=<XXX-XXXXX-XX>`
